@@ -10,6 +10,7 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/5.0/ref/settings/
 """
 
+import os
 from pathlib import Path
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -20,12 +21,24 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/5.0/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'nyinxcss&y%h=n84bi-dq*=w%sn6#p(4x_g#j#d$(vt$0_t317'
+# En producción se define via la variable de entorno DJANGO_SECRET_KEY (ver el
+# archivo WSGI de PythonAnywhere). El valor por defecto solo se usa en local.
+SECRET_KEY = os.environ.get(
+    'DJANGO_SECRET_KEY',
+    'nyinxcss&y%h=n84bi-dq*=w%sn6#p(4x_g#j#d$(vt$0_t317',
+)
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+# Local: True por defecto. Producción: se pone DJANGO_DEBUG=False en el WSGI.
+DEBUG = os.environ.get('DJANGO_DEBUG', 'True') == 'True'
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ['127.0.0.1', 'localhost', '.pythonanywhere.com']
+_extra_hosts = os.environ.get('DJANGO_ALLOWED_HOSTS', '')
+if _extra_hosts:
+    ALLOWED_HOSTS += [h.strip() for h in _extra_hosts.split(',') if h.strip()]
+
+# Necesario para que el login/admin (POST) funcione con DEBUG=False sobre HTTPS.
+CSRF_TRUSTED_ORIGINS = ['https://*.pythonanywhere.com']
 
 
 # Application definition
@@ -58,7 +71,7 @@ ROOT_URLCONF = 'blog_enterprise.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': ['templates'],
+        'DIRS': [BASE_DIR / 'templates'],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -121,9 +134,10 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/5.0/howto/static-files/
 
 STATIC_URL = 'static/'
-STATIC_ROOT = BASE_DIR / 'static'
+# Carpeta donde `collectstatic` reúne todos los estáticos para producción.
+STATIC_ROOT = BASE_DIR / 'staticfiles'
 STATICFILES_DIRS = [
-    'blog_enterprise/static',
+    BASE_DIR / 'blog_enterprise' / 'static',
 ]
 
 # Default primary key field type
