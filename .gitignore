@@ -23,3 +23,5 @@ staticfiles/
 # Archivos del sistema operativo
 .DS_Store
 Thumbs.db
+# Fixture de datos (contiene usuarios) - NO publicar
+seed_data.json
